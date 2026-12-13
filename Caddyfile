@@ -1,0 +1,22 @@
+{
+    admin off
+    servers {
+        timeouts {
+            read_header 10s
+            read_body 30s
+            idle 1m
+        }
+    }
+}
+
+{$LEVEL_DOMAIN} {
+    encode zstd gzip
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000"
+    }
+    request_body {
+        max_size 4000000
+    }
+    reverse_proxy level:8000
+}

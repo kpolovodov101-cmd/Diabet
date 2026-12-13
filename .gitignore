@@ -1,0 +1,24 @@
+.level-data/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+
+.env
+backups/
+*.sqlite3*
+
+level.key
+
+# Local secrets and personal exports
+.env.*
+!.env.example
+*.db
+*.db-*
+*.key
+*.pem
+*.p12
+*.csv
+*.pdf
+*.ics
+*.log

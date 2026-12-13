@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru" data-mode="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#603ace"><meta name="description" content="Возможности дневника Level. Глюкоза, питание и подготовка к приёму врача."><title>Возможности Level</title><link rel="icon" href="./level-icon.svg"><link rel="stylesheet" href="./site.css"></head>
+<body class="publicPage"><main class="publicWrap">
+<header class="publicHead"><a class="brand" href="./">Level</a><a href="https://github.com/kpolovodov101-cmd/Diabet" class="primaryLink">Код на GitHub ↗</a></header>
+<section class="storyHero"><div><div class="kicker">Дневник диабета</div><h1>Ваш день<br>в одном месте</h1><p>Когда был последний замер? Сколько углеводов в порции? Что обсудить на приёме? В Level записи под рукой.</p><a class="primaryLink" href="./">Начать вести дневник →</a></div><img src="./welcome.webp" alt="Блокнот, глюкометр и яблоко" width="900" height="600"></section>
+<section class="paper experiment"><div><div class="kicker">Попробуйте сами</div><h2>Сколько углеводов в порции?</h2><p>В этом примере на 100 г продукта приходится 12 г углеводов. Измените вес и посмотрите, как меняется расчёт.</p><label for="grams">Вес порции <b id="quantity">150 г</b></label><input id="grams" type="range" min="25" max="400" value="150" step="5"></div><div class="trial"><img src="./meal.webp" alt="" width="175" height="150"><output id="example" for="grams">18 г · 1,5 ХЕ</output><small>В примере 1 ХЕ = 12 г углеводов. На этой странице расчёт выполняется в браузере и не сохраняется.</small></div></section>
+<section class="featureRow">
+<article><img src="./meter.webp" alt=""><h2>Глюкоза</h2><p>Следите за изменениями на графике и сравнивайте недели. Импортируйте замеры из CSV.</p></article>
+<article><img src="./plan.webp" alt=""><h2>Шкала дня</h2><p>Смотрите, как расположены во времени еда, активность и замеры. Запланируйте следующий день.</p></article>
+<article><img src="./doctor.webp" alt=""><h2>К приёму</h2><p>Подготовьте список вопросов и сохраните отчёт в PDF. Вы сами выбираете, что войдёт в документ.</p></article>
+</section>
+<section class="paper launch"><div><div class="kicker">Установка</div><h2>Открыть дневник</h2><p>Для полной версии установите Python 3.10 или новее. Скачайте ZIP и распакуйте папку целиком. При первом запуске нужен интернет для установки библиотеки шифрования.</p></div>
+<div><p><strong>macOS</strong><br>Откройте «Открыть обновлённый Level.command».</p>
+<p><strong>Windows</strong><br>Запустите Start-Level.cmd.</p>
+<p><strong>Linux</strong><br>В папке проекта выполните <code>python3 launch.py</code>.</p>
+<a href="https://github.com/kpolovodov101-cmd/Diabet#readme">Подробная инструкция и настройка ИИ →</a></div></section>
+<footer>Level помогает вести записи. Решения о лечении принимайте с врачом. <a href="https://github.com/kpolovodov101-cmd/Diabet/blob/main/privacy.html">Правила хранения данных</a></footer>
+</main><script src="./about.js"></script></body></html>

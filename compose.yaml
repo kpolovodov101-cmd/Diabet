@@ -1,0 +1,54 @@
+services:
+  level:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    environment:
+      LEVEL_DOMAIN: ${LEVEL_DOMAIN:?Set LEVEL_DOMAIN in .env}
+      LEVEL_OLLAMA_URL: ${LEVEL_OLLAMA_URL:-}
+      LEVEL_MODEL: ${LEVEL_MODEL:-qwen3.5:9b-q4_K_M}
+      LEVEL_MAIL_FROM: ${LEVEL_MAIL_FROM:-}
+      LEVEL_SMTP_HOST: ${LEVEL_SMTP_HOST:-}
+      LEVEL_SMTP_PORT: ${LEVEL_SMTP_PORT:-465}
+      LEVEL_SMTP_USER: ${LEVEL_SMTP_USER:-}
+      LEVEL_SMTP_PASSWORD: ${LEVEL_SMTP_PASSWORD:-}
+      NO_PROXY: "localhost,127.0.0.1,ollama"
+      no_proxy: "localhost,127.0.0.1,ollama"
+    volumes:
+      - records:/srv/level/data
+    networks: [private, outbound]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+  caddy:
+    build:
+      context: .
+      target: proxy
+    restart: unless-stopped
+    environment:
+      LEVEL_DOMAIN: ${LEVEL_DOMAIN:?Set LEVEL_DOMAIN in .env}
+      NO_PROXY: "localhost,127.0.0.1,level"
+      no_proxy: "localhost,127.0.0.1,level"
+    depends_on:
+      level:
+        condition: service_healthy
+    networks: [private, public]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - config:/config
+networks:
+  private:
+    internal: true
+  public:
+  outbound:
+volumes:
+  records:
+  certificates:
+  config:

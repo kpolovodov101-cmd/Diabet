@@ -1,0 +1,268 @@
+<!doctype html><html lang="ru"><head><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#603ace"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#459dff"><link rel="icon" type="image/svg+xml" sizes="any" href="/level-icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Level · Дневник диабета</title>
+<link rel="preload" href="/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/level.css"><link rel="stylesheet" href="/care.css">
+<link rel="stylesheet" href="/studio.css">
+<meta name="description" content="Личный дневник Level для записи уровня глюкозы, питания и подготовки к приёму врача.">
+<link rel="stylesheet" href="/plus.css">
+</head><body>
+<main>
+<header class="top"><b class="brand">Level</b><div class="tools"><button id="shield" title="Скрыть данные" aria-label="Скрыть данные" data-click="shield"></button><button id="theme" aria-label="Сменить тему"></button><button id="who" aria-label="Аккаунт и настройки" data-click="open-more"></button></div></header>
+<div id="offline" role="status" hidden>Нет соединения. Гостевой дневник работает на этом устройстве.</div>
+<section class="pg on" id="home">
+<div class="home-header"><h1 id="hello">Обзор</h1><span class="sub" id="today"></span></div>
+<div class="dashboard">
+<div class="glass home-reading"><div>Последнее измерение</div><div class="big"><span id="last">—</span> <small>ммоль/л</small></div><div id="stamp"></div>
+<button class="pri" data-click="newReading">＋ Записать глюкозу</button></div>
+<div class="home-actions">
+<button data-click="open-food"><strong>Добавить еду</strong><span>Порции и углеводы</span></button>
+<button data-click="open-plan"><strong>Мой план</strong><span id="nextPlan">Расписание дня</span></button>
+<button data-click="open-doctors"><strong>Врачи</strong><span id="nextVisit">Приёмы и контакты</span></button>
+<button data-click="open-ai"><strong>Ассистент</strong><span>Задать вопрос</span></button>
+</div>
+<div class="glass trends"><div class="between"><h2>Глюкоза</h2><select aria-label="Период обзора" class="period"></select></div>
+<div id="overview"></div><div id="tir" class="sub"></div>
+<details><summary>Как это рассчитано?</summary><p>Доля записей в личном диапазоне среди всех измерений за период. По отдельным замерам нельзя определить время в диапазоне. Линии соединяют только введённые значения.</p></details></div>
+<div class="glass"><div class="between"><h2>Лента дня</h2><input aria-label="Дата ленты" type="date" id="feedDate"></div><div id="feed"></div><button id="openLine" class="tint">Шкала дня →</button></div>
+</div>
+<section class="glass weekly" id="weekBox">
+ <div class="between"><div><div class="kicker">Level Insights</div><h2>Неделя в цифрах</h2></div><button class="tint" id="weekDetails">Подробнее →</button></div>
+ <div id="weekSummary"></div>
+</section>
+</section>
+
+<section class="pg" id="food">
+<h1>Еда</h1>
+<div class="glass food-upload">
+<h2 id="mealHeading">Углеводы в порции</h2>
+<div class="sub" id="portionLead">Взвесьте порцию и укажите количество углеводов на 100 г с упаковки.</div>
+<form id="portionCalc">
+ <div class="portionInputs">
+  <label>Масса порции, г<input required id="weight" type="text" inputmode="decimal" maxlength="7" placeholder="Напр. 150"></label>
+  <label>Углеводы, г на 100 г<input required id="carbRate" type="text" inputmode="decimal" maxlength="6" placeholder="Напр. 12,5"></label>
+ </div>
+ <output id="portionResult" for="weight carbRate" aria-live="polite"></output>
+ <button type="submit" id="usePortion" disabled>Перенести в дневник</button>
+ <details id="enablePhotos" hidden><summary>Как добавить еду по фото?</summary><p class="sub">Запустите Ollama с моделью для распознавания изображений на компьютере с Level. Подробности в разделе «Ассистент».</p><button id="checkPhoto" type="button">Проверить подключение</button></details>
+</form>
+<div class="scanButtons"><button id="scanOpen" class="tint"><svg width="23" height="19" viewBox="0 0 23 19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 6V1h5m11 0h5v5M1 13v5h5m11 0h5v-5M5 5v9M9 5v9m3-9v9m3-9v9m3-9v9"/></svg>Штрихкод продукта</button></div>
+<div id="photoTools" hidden><h3>Еда по фото</h3>
+<div class="sub">Оцените состав и вес блюда. Проверьте порцию после распознавания.</div>
+<div class="fileWell"><input id="ph" type="file" accept="image/*"><label for="ph"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 7H7L9 4H15L17 7H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg>Выбрать фотографию</label></div>
+<img id="foodPreview" alt="Выбранное фото блюда" hidden>
+<p class="sub" id="mealStatus" role="status"></p><div class="row food-controls"><button id="mealRetry" hidden>Повторить распознавание</button><button id="mealCancel" hidden>Остановить</button></div></div>
+</div>
+<div class="glass" id="mealEditor" hidden></div>
+<div class="glass" id="foodLog"><h2>Дневник еды</h2><details id="favPanel"><summary>Избранные блюда</summary><div id="favoriteList"></div></details>
+<div class="row"><label>Дата<input type="date" id="mealDay"></label><button id="mealManual" class="pri">Добавить вручную</button></div>
+<div id="mealHistory"></div></div>
+<details class="glass"><summary>Оценить углеводы по описанию</summary>
+<label for="dish">Название блюда</label><input id="dish" placeholder="Например, гречка с котлетой" list="dl" maxlength="150" autocomplete="off"><datalist id="dl"></datalist>
+<label for="por">Порция</label><select id="por"><option value=".7">Небольшая</option><option value="1" selected>Обычная</option><option value="1.4">Большая</option></select>
+<button class="pri" data-click="est" style="width:100%;margin-top:8px">Оценить углеводы</button>
+<div id="res" hidden></div></details>
+</section>
+
+<section class="pg" id="diary">
+<h1>Дневник глюкозы</h1>
+<div class="glass"><h2 id="formTitle">Новое измерение</h2><label class="section-label" for="gv">Глюкоза, ммоль/л</label><div class="row"><input id="gv" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="ммоль/л" aria-label="Глюкоза"><select id="gc" aria-label="Контекст"><option>Без отметки</option><option>Натощак</option><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>До еды</option><option>После еды</option><option>После нагрузки</option><option>Перед сном</option></select></div><label for="gt" class="sub">Дата и время (по умолчанию сейчас)</label><div class="row"><input id="gt" type="datetime-local" aria-label="Время" style="flex:1 1 100%"><select id="ga" aria-label="Активность"><option value="">Активность</option><option>Без нагрузки</option><option>Лёгкая нагрузка</option><option>Тренировка</option></select><select id="gm" aria-label="Самочувствие"><option value="">Самочувствие</option><option>Хорошее</option><option>Обычное</option><option>Плохое</option></select></div>
+<details id="readingExtra"><summary>Заметка к измерению</summary><textarea id="memo" rows="2" maxlength="300" aria-label="Заметка" placeholder="Например, поздний ужин или прогулка"></textarea></details>
+<div id="gerr" role="alert" style="color:var(--r);font-size:14px;min-height:20px;margin-top:6px"></div><button class="pri" id="submitReading" data-click="add" style="width:100%">Сохранить измерение</button><button hidden id="cancelEdit" data-click="clearEdit">Отменить правку</button></div>
+<div class="seg" role="group" aria-label="Период"><button data-p="1" class="on">День</button><button data-p="7">Неделя</button><button data-p="14">14 дней</button><button data-p="30">30 дней</button></div>
+<div class="glass"><svg id="ch" viewBox="0 0 320 160" width="100%" role="img" aria-label="График глюкозы"></svg><div id="inspectPoint"><label>Измерение на графике<input type="range" min="0" id="cursor" step="1"></label><output id="selectedPoint" for="cursor"></output></div></div>
+<div class="glass"><h2>Наблюдения за период</h2><div id="distribution"></div><div id="insights"></div><div id="patterns"></div><details id="comparison"><summary>Сравнить с предыдущим периодом</summary><div id="compareBody"></div></details><div id="pat" class="sub">Нужно хотя бы по 2 записи на разные контексты.</div></div>
+<div class="glass"><div class="between"><h2>Все записи</h2><button data-click="downloadCSV">CSV за период</button></div><button id="csvOpen" class="tint">Импорт из CSV</button><input type="search" id="searchLog" placeholder="Поиск по заметкам и отметкам" aria-label="Поиск по измерениям" maxlength="100"><div id="list"></div></div>
+</section>
+
+<section class="pg" id="ai">
+<h1>Ассистент</h1><p class="sub">Ответы могут содержать ошибки. Вопросы о лечении обсудите с врачом.</p>
+<div class="aiConnection"><span id="aiStatus" role="status" class="sub"></span><button id="refreshModel" class="tint">Проверить связь</button></div>
+<details id="modelSetup" hidden><summary>Как подключить ИИ на своём компьютере</summary><p class="sub">Установите и откройте <a href="https://ollama.com/download" target="_blank" rel="noreferrer">Ollama</a>. В папке Level запустите «Подключить ИИ.command» на Mac или Setup-AI.cmd в Windows. Для загрузки модели понадобится несколько гигабайт. Затем нажмите «Проверить связь».</p></details>
+<div class="glass urg" id="urg"><div style="font-weight:600;margin-bottom:8px">Экстренная помощь</div><div class="row"><button class="dng" data-kb="hypo">Низкая глюкоза</button><button class="dng" data-kb="hyper">Высокая глюкоза</button></div><a class="btn dng" href="tel:112">Позвонить 112</a><div class="sub" style="font-size:12px;margin-top:8px">Потеря сознания, судороги, рвота, спутанность — звоните 103 или 112.</div></div>
+<div class="glass" id="chat" role="log" aria-label="Диалог"><div class="msg ai">Могу помочь найти раздел или показать сводку. Спросите «Где дневник?» или «Покажи статистику». Для общих вопросов выберите тему ниже.</div></div>
+<details class="topicShelf"><summary>Справочник по диабету</summary><div id="quickTopics"></div></details>
+<div class="row"><input id="q" placeholder="Задайте вопрос о Level или дневнике" aria-label="Вопрос" maxlength="1000" autocomplete="off"><button class="pri" data-click="ask" style="flex:0 0 auto">Спросить</button><button id="stopChat" data-click="stopChat" hidden>Остановить</button></div>
+</section>
+
+<section class="pg" id="plan">
+<h1>Мой план</h1>
+<div class="glass plan-date-picker"><label for="planDate">Дата плана</label><input id="planDate" type="date">
+<div id="planWeek" class="plan-week" role="group" aria-label="Дни недели"></div>
+</div>
+<div class="glass"><form id="dayPlanForm"><fieldset class="plan-group"><legend>Сон</legend>
+<div class="row"><label>Подъём<input name="wake" type="time" value="07:00" required></label><label>Сон<input name="sleep" type="time" value="23:00" required></label></div>
+</fieldset><fieldset class="plan-group"><legend>Приёмы пищи</legend><div class="row"><label>Завтрак<input name="breakfast" type="time" value="08:00"></label><label>Блюдо на завтрак<input name="morningMeal" maxlength="120"></label></div>
+<div class="row"><label>Обед<input name="lunch" type="time" value="13:00"></label><label>Блюдо на обед<input name="middayMeal" maxlength="120"></label></div>
+<div class="row"><label>Ужин<input name="dinner" type="time" value="19:00"></label><label>Блюдо на ужин<input name="eveningMeal" maxlength="120"></label></div>
+</fieldset><fieldset class="plan-group"><legend>Движение</legend><label>Активность<input name="activity" maxlength="80" placeholder="Например, прогулка"></label>
+<div class="row"><label>Время активности<input name="activityTime" type="time"></label><label>Минуты<input name="minutes" type="number" min="0" max="300"></label></div>
+</fieldset><label>Любимые блюда<input name="favorites" maxlength="360" placeholder="Например, овсянка, суп, рис с овощами"></label>
+<div class="row"><button id="suggestMeals" type="button">Предложить блюда</button><button class="pri" type="submit">Составить план</button></div>
+</form></div>
+<div class="glass"><h2>Распорядок дня</h2><label class="tg"><input type="checkbox" id="notifyPlan">Напоминать, пока Level открыт</label><p class="sub">Работают до перезагрузки в активной вкладке. Для важных событий ставьте будильник.</p><button id="weekCopy">Повторить на 6 дней</button><p class="sub" id="planEmpty">Составьте план, чтобы увидеть расписание.</p><ol id="daySchedule"></ol><button data-click="open-food">Открыть дневник еды</button></div>
+</section>
+<section class="pg" id="doctors">
+<h1>Врачи</h1>
+<div class="care-hero">
+ <div>
+  <div class="eyebrow" id="visitLabel">Планирование</div>
+  <h2 id="visitHeadline">Запись к врачу</h2>
+  <p id="visitSummary">Выберите сервис для записи. Когда клиника подтвердит приём, добавьте его в свой календарь Level.</p>
+  <div class="actions" id="visitActions">
+   <button id="book" data-click="openBooking">Записаться к врачу <span aria-hidden="true"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L16 4M5 4H16V15"/></svg></span></button>
+   <button id="newVisit" data-click="new-visits">＋ Добавить приём</button>
+  </div>
+ </div>
+</div>
+<div class="care-grid">
+ <div>
+  <section class="glass">
+   <div class="between"><h2>Мои приёмы</h2><button class="iconAdd" aria-label="Добавить приём" data-click="new-visits">＋</button></div>
+   <div id="visits"></div>
+   <details id="pastVisits" hidden><summary>Прошедшие приёмы</summary><div id="pastRows"></div></details>
+  </section>
+  <section class="glass">
+   <div class="between"><h2>Мои специалисты</h2><button id="newDoctor" class="iconAdd" aria-label="Добавить врача" data-click="new-team">＋</button></div>
+   <div id="team"></div>
+  </section>
+  <section class="glass">
+   <div class="between"><h2>Назначения и анализы</h2><button class="iconAdd" aria-label="Добавить результат или назначение" id="newRecord">＋</button></div>
+   <div id="records"></div>
+  </section>
+ </div>
+ <div>
+  <section class="glass" id="prep">
+   <div class="between"><h2>Вопросы врачу</h2><span class="sub" id="questionCount"></span></div>
+   <div id="questions"></div>
+   <form id="questionForm"><input id="question" autocomplete="off" maxlength="240" required aria-label="Вопрос врачу" placeholder="Что обсудить на приёме?"><button class="iconAdd" aria-label="Сохранить вопрос">＋</button></form>
+   <details><summary>Выбрать вопрос из списка</summary><div id="suggestions"></div></details>
+  </section>
+  <section class="glass" id="prepareReport">
+   <div class="between"><h2>Отчёт для врача</h2><select class="period" aria-label="Период для врача"></select></div>
+   <div id="careMetrics"></div>
+   <button id="prepareVisit" class="tint">Подготовиться к приёму</button>
+   <button class="pri" id="viewReport" data-click="viewReport">Посмотреть отчёт <span aria-hidden="true">→</span></button>
+  </section>
+ </div>
+</div>
+</section>
+<section class="pg" id="more">
+<h1>Ещё</h1><div class="glass"><button data-click="open-plan">Мой план</button> <button data-click="open-doctors">Врачи</button> <button data-click="open-ai">Ассистент</button> <button id="repeatTour" data-click="showLevelTour">Обзор Level</button></div><div class="glass"><h2>Аккаунт</h2><div class="sub" id="acinfo"></div><div class="row" style="margin-top:10px"><button id="outb" data-click="out">Выйти</button></div></div>
+<section class="glass">
+ <h2>Мои данные</h2>
+ <div class="chipList">
+  <button id="personal">Профиль и ХЕ</button><button id="ice" class="red">Экстренная карточка</button>
+  <button id="secureOpen">Защита аккаунта</button><button id="installLevel">На главный экран</button>
+  <a href="/about.html" target="_blank" rel="noopener">О Level ↗</a>
+ </div>
+</section>
+<div class="glass" id="preferences"><h2>Настройки</h2><label>Оформление<select id="appearance"><option value="auto">Как на устройстве</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><p>Блоки на главной</p><div id="widgets"></div><h2>Диапазон глюкозы</h2><div class="row"><input id="lo" type="text" inputmode="decimal" maxlength="5" aria-label="Нижняя граница"><input id="hi" type="text" inputmode="decimal" maxlength="5" aria-label="Верхняя граница"></div>
+<div class="sub" style="font-size:13px">Целевой диапазон, ммоль/л</div><div id="cfgm" role="status" style="font-size:14px;min-height:20px"></div>
+<div class="row" style="margin-top:8px"><button class="pri" data-click="cfg">Сохранить</button><label class="tg"><input id="bigc" type="checkbox" data-change="big" aria-label="Крупный шрифт"> Крупный шрифт</label></div></div>
+<div class="glass rp"><div class="between"><h2>Отчёт для врача</h2><select class="period noprint" aria-label="Период отчёта"></select></div><div class="row noprint"><button data-click="printReport">Печать / PDF</button><button data-click="downloadCSV">Скачать CSV</button></div><div id="rep" class="sub"></div><div id="reportDistribution"></div><div class="noprint" id="reportSettings">
+<label><input type="checkbox" id="withQuestions"> Включить открытые вопросы в PDF</label>
+<label><input type="checkbox" id="withNotes"> Включить заметки в PDF и CSV</label></div><label class="noprint"><input type="checkbox" id="withRecords"> Включить анализы и назначения в PDF</label>
+<label class="noprint"><input type="checkbox" id="withMeals"> Включить питание и ХЕ в PDF</label>
+<div id="reportExtras"></div><div id="reportDetail"></div>
+<button id="shareOpen" class="tint noprint">Временный доступ к замерам</button></div>
+<div class="glass" id="accuracy"><h2>Проверка оценки углеводов</h2><p class="sub">После оценки блюда по описанию в разделе «Еда» введите известное количество углеводов в порции. Ошибка равна модулю разницы, делённому на эталон, в процентах.</p><div class="row" style="margin:8px 0"><input id="ref" type="text" inputmode="decimal" maxlength="6" placeholder="Эталон, г углеводов" aria-label="Эталон"><button class="pri" data-click="sacc" style="flex:0 0 auto">Сохранить тест</button></div>
+<div id="accm" role="status" class="sub" style="font-size:13px;min-height:18px"></div><table id="acct"></table>
+</div>
+<div class="glass" id="aboutLevel"><h2>Чем полезен Level</h2></div>
+<div class="glass"><h2>Конфиденциальность</h2><a href="/privacy.html" target="_blank" rel="noopener">Как хранятся данные ↗</a><p id="privacy"></p><p class="sub">Фотографии и вопросы для модели обрабатывает сервер Level. CSV и PDF содержат личные данные. Храните их в защищённом месте.</p><button id="clearGuest" class="dng" data-click="eraseGuest">Очистить гостевые записи</button></div><button class="dng" id="delacc" data-click="delAcc">Удалить мой аккаунт</button>
+</section>
+</main>
+
+<dialog id="careModal" class="sheet" aria-labelledby="careHeading">
+ <div class="between"><h2 id="careHeading"></h2><button class="iconAdd" id="closeCare" aria-label="Закрыть" data-click="closeForm">×</button></div>
+ <div id="bookingLinks" hidden>
+  <p class="sub">Выберите официальный сервис. Вход и подтверждение записи проходят на его сайте. Level не передаёт туда данные дневника.</p>
+  <a href="https://emias.info/" target="_blank" rel="noopener noreferrer"><span>ЕМИАС.ИНФО<small>Поликлиники Москвы</small></span> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
+  <a href="https://www.gosuslugi.ru/10700/1/form" target="_blank" rel="noopener noreferrer"><span>Госуслуги<small>Запись к врачу по ОМС</small></span> <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
+  <button class="pri" data-click="new-visits">Добавить назначенный приём</button>
+ </div>
+ <form id="careForm" hidden>
+   <div id="careFields"></div>
+   <p role="alert" id="careError"></p>
+   <button id="saveCare" class="pri">Сохранить</button>
+ </form>
+</dialog>
+<dialog class="sheet" id="curtain" aria-labelledby="shieldTitle">
+ <div class="brand">Level</div><h2 id="shieldTitle">Данные скрыты</h2>
+ <p class="sub">Экран скрыт от посторонних. Чтобы защитить доступ, заблокируйте устройство.</p>
+ <button class="pri" data-click="unshield">Вернуться к дневнику</button>
+</dialog>
+<div class="auth on" id="auth" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+ <div class="authSurface">
+  <div class="story">
+   <div class="brand">Level</div>
+   <div class="intro">
+    <h1>Дневник диабета</h1>
+    <p>Ведите дневник глюкозы и питания. Перед приёмом соберите замеры и вопросы в один отчёт для врача.</p>
+   </div>
+   <img src="/welcome.webp" width="1260" height="840" alt="" fetchpriority="high">
+  </div>
+  <aside class="globalFact" aria-label="Диабет в мире">
+   <div class="factLine">
+    <strong>14<span> %</span></strong>
+    <div>взрослых в мире жили с диабетом в 2022 году.
+     <a href="https://www.who.int/ru/news-room/fact-sheets/detail/diabetes" target="_blank" rel="noopener noreferrer">Источник — ВОЗ, возраст 18+ <span aria-hidden="true">↗</span></a>
+    </div>
+   </div>
+   <p class="factBenefit">Level особенно полезен перед приёмом врача. Вы можете посмотреть график глюкозы, свериться с дневником питания и сохранить замеры и вопросы в одном PDF.</p>
+  </aside>
+  <div class="access">
+   <div class="credentials">
+    <h2 id="accessTitle">Вход в Level</h2>
+    <div id="publicNotice" class="sub" hidden></div>
+    <div class="seg2"><button id="t0" class="on" data-click="tab0">Вход</button><button id="t1" data-click="tab1">Регистрация</button></div>
+    <form novalidate id="loginForm" data-submit="login">
+     <label class="field" for="al">Логин</label>
+     <input id="al" name="login" placeholder="Ваш псевдоним" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required>
+     <label class="field" for="ap">Пароль</label>
+     <div class="passField">
+      <input id="ap" name="password" type="password" placeholder="Введите пароль" autocomplete="current-password" maxlength="128" required>
+      <button type="button" id="seePass" aria-label="Показать пароль" aria-pressed="false"></button>
+     </div>
+     <label class="field" for="ap2" hidden>Повторите пароль</label>
+     <input id="ap2" type="password" placeholder="Повторите пароль" autocomplete="new-password" maxlength="128" hidden>
+     <div id="pm" hidden><div class="pbar"><i id="pbi"></i></div><div id="pl"></div></div>
+     <button type="button" id="gp" data-click="genPw" hidden>Создать надёжный пароль</button>
+     <label id="factorRow" hidden>Код подтверждения<input id="loginOTP" autocomplete="one-time-code" maxlength="24" placeholder="Из приложения или резервный"></label>
+     <label class="checkLabel" id="carryRow" hidden><input type="checkbox" id="carryGuest">Перенести мой гостевой дневник в новый аккаунт и убрать локальную копию</label>
+     <label class="checkLabel" id="agreement" hidden><input type="checkbox" id="accept"> <span>Я согласен на обработку моих записей по <a href="/privacy.html" target="_blank" rel="noopener">правилам конфиденциальности</a>.</span></label>
+     <button hidden id="forgot" type="button" class="textAction">Забыли пароль?</button>
+     <div id="am" role="alert"></div>
+     <button id="ab" class="pri" type="submit">Войти</button>
+    </form>
+    <button id="guest" data-click="guest">Продолжить как гость</button>
+    <p class="sub guestInfo">Гостевой дневник хранится только в этом браузере.</p>
+    <div class="authLinks"><a href="/about.html">Возможности Level</a><a href="/privacy.html" target="_blank" rel="noopener">Приватность</a></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="sos" id="sos" role="alertdialog" aria-modal="true" aria-labelledby="sosh" aria-live="assertive"><h1 id="sosh">Срочно звоните 103 или 112</h1><div>Описанные симптомы могут быть опасны. Не ждите, обратитесь за медицинской помощью.</div><button id="sosb" data-click="closeSos" style="border-color:#fff">Закрыть</button></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<nav class="tabbar" aria-label="Разделы"></nav>
+<dialog id="levelTour" aria-labelledby="tourTitle" aria-describedby="tourText">
+<div id="tourSpot" aria-hidden="true"></div>
+<div id="tourCard" class="glass">
+<div class="tour-head"><select id="tourSection" aria-label="Перейти к разделу обзора"></select><span id="tourCount"></span></div>
+<div class="tour-track"><div id="tourProgress"></div></div>
+<div aria-live="polite" aria-atomic="true"><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+<div id="tourTry" hidden><label for="tourSlider">Пример · <output id="tourValue" for="tourSlider"></output></label>
+<input id="tourSlider" type="range" min="0" step="1" aria-label="Учебные измерения"></div>
+<div class="tour-buttons"><button id="tourSkip">Пропустить</button><button id="tourBack">Назад</button><button class="pri" id="tourNext" autofocus>Далее</button>
+</div></div></dialog>
+<dialog id="panel" class="sheet" aria-labelledby="panelTitle">
+ <div class="between panelHeader"><h2 id="panelTitle"></h2><button type="button" id="panelX" class="iconAdd" aria-label="Закрыть окно">×</button></div>
+ <div id="panelBody"></div><div id="panelMessage" role="status"></div>
+</dialog>
+<script src="/dashboard.js"></script><script src="/level-features.js"></script>
+<script src="/knowledge.js"></script>
+<script src="/care.js"></script><script src="/plus.js"></script><script src="/nutrition.js"></script><script src="/access.js"></script><script src="/app.js"></script>
+<script src="/ui.js"></script>
+</body></html>

@@ -1,0 +1,15 @@
+# Optional Ollama service. Only containers on the private network can use the internal API.
+services:
+  level:
+    environment:
+      LEVEL_OLLAMA_URL: http://ollama:11434
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    networks: [private, models]
+    volumes:
+      - models:/root/.ollama
+networks:
+  models:
+volumes:
+  models:
